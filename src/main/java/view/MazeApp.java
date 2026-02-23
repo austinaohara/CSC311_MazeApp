@@ -14,6 +14,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import model.MazeCell;
 
@@ -38,8 +39,15 @@ public class MazeApp extends Application {
 
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(8));
-        root.setCenter(mazeImageView);
+        StackPane centerPane = new StackPane(mazeImageView);
+        centerPane.setMinSize(0, 0);
+        root.setCenter(centerPane);
         root.setBottom(statusLabel);
+
+        mazeImageView.setPreserveRatio(false);
+        mazeImageView.setSmooth(true);
+        mazeImageView.fitWidthProperty().bind(centerPane.widthProperty());
+        mazeImageView.fitHeightProperty().bind(centerPane.heightProperty());
 
         Scene scene = new Scene(root);
         scene.setOnKeyPressed(event -> {
@@ -74,7 +82,7 @@ public class MazeApp extends Application {
         refreshImage();
         stage.setTitle("Maze Application");
         stage.setScene(scene);
-        stage.setResizable(false);
+        stage.setResizable(true);
         stage.sizeToScene();
         stage.show();
     }
