@@ -20,6 +20,8 @@ public class Maze {
     private final Random random;
     private MazeCell startCell;
     private MazeCell endCell;
+    private PerimeterOpening startOpening;
+    private PerimeterOpening endOpening;
 
     public Maze(int rows, int cols) {
         this(rows, cols, new Random());
@@ -60,6 +62,14 @@ public class Maze {
         return endCell;
     }
 
+    public MazeCell.Direction getStartOuterDirection() {
+        return startOpening == null ? null : startOpening.outerDirection;
+    }
+
+    public MazeCell.Direction getEndOuterDirection() {
+        return endOpening == null ? null : endOpening.outerDirection;
+    }
+
     public boolean isInBounds(int row, int col) {
         return row >= 0 && row < rows && col >= 0 && col < cols;
     }
@@ -75,13 +85,13 @@ public class Maze {
             return false;
         }
 
+        MazeCell current = grid[fromRow][fromCol];
         int nextRow = fromRow + rowDelta(direction);
         int nextCol = fromCol + colDelta(direction);
         if (!isInBounds(nextRow, nextCol)) {
-            return false;
+            return canExitThroughStartOrEnd(fromRow, fromCol, direction, current);
         }
 
-        MazeCell current = grid[fromRow][fromCol];
         MazeCell next = grid[nextRow][nextCol];
         return !current.hasWall(direction) && !next.hasWall(MazeCell.opposite(direction));
     }
@@ -135,10 +145,21 @@ public class Maze {
     }
 
     public void generateImage(Path outputPath) throws IOException {
-        generateImage(outputPath, 16, new Color(60, 60, 60), Color.WHITE);
+        generateImage(outputPath, 16, new Color(60, 60, 60), Color.WHITE, new Color(46, 204, 113), new Color(231, 76, 60));
     }
 
     public void generateImage(Path outputPath, int pixelPerTile, Color wallColor, Color pathColor) throws IOException {
+        generateImage(outputPath, pixelPerTile, wallColor, pathColor, new Color(46, 204, 113), new Color(231, 76, 60));
+    }
+
+    public void generateImage(
+            Path outputPath,
+            int pixelPerTile,
+            Color wallColor,
+            Color pathColor,
+            Color startColor,
+            Color endColor
+    ) throws IOException {
         if (pixelPerTile <= 0) {
             throw new IllegalArgumentException("pixelPerTile must be positive.");
         }
@@ -160,6 +181,20 @@ public class Maze {
                         graphics.fillRect(c * pixelPerTile, r * pixelPerTile, pixelPerTile, pixelPerTile);
                     }
                 }
+            }
+
+            if (startOpening != null) {
+                graphics.setColor(startColor);
+                int startRow = startOpening.row * 2 + 1 + rowDelta(startOpening.outerDirection);
+                int startCol = startOpening.col * 2 + 1 + colDelta(startOpening.outerDirection);
+                graphics.fillRect(startCol * pixelPerTile, startRow * pixelPerTile, pixelPerTile, pixelPerTile);
+            }
+
+            if (endOpening != null) {
+                graphics.setColor(endColor);
+                int endRow = endOpening.row * 2 + 1 + rowDelta(endOpening.outerDirection);
+                int endCol = endOpening.col * 2 + 1 + colDelta(endOpening.outerDirection);
+                graphics.fillRect(endCol * pixelPerTile, endRow * pixelPerTile, pixelPerTile, pixelPerTile);
             }
         } finally {
             graphics.dispose();
@@ -183,6 +218,8 @@ public class Maze {
     private void resetCells() {
         startCell = null;
         endCell = null;
+        startOpening = null;
+        endOpening = null;
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
@@ -258,6 +295,24 @@ public class Maze {
         end.setEnd(true);
         startCell = start;
         endCell = end;
+        this.startOpening = startOpening;
+        this.endOpening = endOpening;
+    }
+
+    private boolean canExitThroughStartOrEnd(int fromRow, int fromCol, MazeCell.Direction direction, MazeCell current) {
+        if (current.hasWall(direction)) {
+            return false;
+        }
+
+        return matchesOpening(startOpening, fromRow, fromCol, direction)
+                || matchesOpening(endOpening, fromRow, fromCol, direction);
+    }
+
+    private boolean matchesOpening(PerimeterOpening opening, int row, int col, MazeCell.Direction direction) {
+        return opening != null
+                && opening.row == row
+                && opening.col == col
+                && opening.outerDirection == direction;
     }
 
     private List<PerimeterOpening> perimeterOpenings() {

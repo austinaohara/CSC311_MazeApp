@@ -9,8 +9,8 @@ public final class MazeTestMain {
     }
 
     public static void main(String[] args) {
-        int rows = 10;
-        int cols = 10;
+        int rows = 15;
+        int cols = 15;
 
         if (args.length == 2) {
             try {
@@ -23,9 +23,10 @@ public final class MazeTestMain {
 
         Maze maze = new Maze(rows, cols);
         maze.generate();
-
-        System.out.println("Shaded wall rendering:");
-        System.out.println(maze.toAsciiArt());
+        MazeCell start = maze.getStartCell();
+        MazeCell end = maze.getEndCell();
+        System.out.println("Start: (" + start.getRow() + ", " + start.getCol() + ")");
+        System.out.println("End: (" + end.getRow() + ", " + end.getCol() + ")");
 
         Path outputPath = Paths.get("src", "main", "resources", "images", "test.png");
         try {
