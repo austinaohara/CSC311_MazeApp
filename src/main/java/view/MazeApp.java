@@ -49,17 +49,6 @@ public class MazeApp extends Application {
         mazeImageView.fitWidthProperty().bind(centerPane.widthProperty());
         mazeImageView.fitHeightProperty().bind(centerPane.heightProperty());
 
-        Scene scene = getScene(root);
-
-        refreshImage();
-        stage.setTitle("Maze Application");
-        stage.setScene(scene);
-        stage.setResizable(true);
-        stage.sizeToScene();
-        stage.show();
-    }
-
-    private Scene getScene(BorderPane root) {
         Scene scene = new Scene(root);
         scene.setOnKeyPressed(event -> {
             KeyCode code = event.getCode();
@@ -89,7 +78,13 @@ public class MazeApp extends Application {
             }
             refreshImage();
         });
-        return scene;
+
+        refreshImage();
+        stage.setTitle("Maze Application");
+        stage.setScene(scene);
+        stage.setResizable(true);
+        stage.sizeToScene();
+        stage.show();
     }
 
     private void refreshImage() {

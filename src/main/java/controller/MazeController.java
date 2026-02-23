@@ -16,6 +16,12 @@ public class MazeController {
     private Maze maze;
     private Player player;
     private boolean playerExitedMaze;
+    private BufferedImage cachedBoardImage;
+    private int cachedPixelPerTile = -1;
+    private Color cachedWallColor;
+    private Color cachedPathColor;
+    private Color cachedStartColor;
+    private Color cachedEndColor;
 
     public MazeController() {
         this(new Random());
@@ -41,6 +47,7 @@ public class MazeController {
 
     public void setMaze(Maze maze) {
         this.maze = Objects.requireNonNull(maze, "maze cannot be null");
+        invalidateBoardCache();
         placePlayerAtStart();
     }
 
@@ -110,7 +117,18 @@ public class MazeController {
     ) {
         ensureReadyForMovement();
 
-        BufferedImage image = maze.generateImage(pixelPerTile, wallColor, pathColor, startColor, endColor);
+        BufferedImage baseBoard = getOrBuildBoardImage(pixelPerTile, wallColor, pathColor, startColor, endColor);
+        BufferedImage image = new BufferedImage(
+                baseBoard.getWidth(),
+                baseBoard.getHeight(),
+                BufferedImage.TYPE_INT_RGB
+        );
+        Graphics2D graphics = image.createGraphics();
+        try {
+            graphics.drawImage(baseBoard, 0, 0, null);
+        } finally {
+            graphics.dispose();
+        }
         drawPlayerOnImage(image, pixelPerTile, playerColor);
         return image;
     }
@@ -165,6 +183,40 @@ public class MazeController {
         } finally {
             graphics.dispose();
         }
+    }
+
+    private BufferedImage getOrBuildBoardImage(
+            int pixelPerTile,
+            Color wallColor,
+            Color pathColor,
+            Color startColor,
+            Color endColor
+    ) {
+        if (cachedBoardImage != null
+                && cachedPixelPerTile == pixelPerTile
+                && Objects.equals(cachedWallColor, wallColor)
+                && Objects.equals(cachedPathColor, pathColor)
+                && Objects.equals(cachedStartColor, startColor)
+                && Objects.equals(cachedEndColor, endColor)) {
+            return cachedBoardImage;
+        }
+
+        cachedBoardImage = maze.generateImage(pixelPerTile, wallColor, pathColor, startColor, endColor);
+        cachedPixelPerTile = pixelPerTile;
+        cachedWallColor = wallColor;
+        cachedPathColor = pathColor;
+        cachedStartColor = startColor;
+        cachedEndColor = endColor;
+        return cachedBoardImage;
+    }
+
+    private void invalidateBoardCache() {
+        cachedBoardImage = null;
+        cachedPixelPerTile = -1;
+        cachedWallColor = null;
+        cachedPathColor = null;
+        cachedStartColor = null;
+        cachedEndColor = null;
     }
 
     private void ensureMazeSet() {
