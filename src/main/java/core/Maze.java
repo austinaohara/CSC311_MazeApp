@@ -144,22 +144,21 @@ public class Maze {
         return sb.toString();
     }
 
-    public void generateImage(Path outputPath) throws IOException {
-        generateImage(outputPath, 16, new Color(60, 60, 60), Color.WHITE, new Color(46, 204, 113), new Color(231, 76, 60));
+    public BufferedImage generateImage() {
+        return generateImage(16, new Color(60, 60, 60), Color.WHITE, new Color(46, 204, 113), new Color(231, 76, 60));
     }
 
-    public void generateImage(Path outputPath, int pixelPerTile, Color wallColor, Color pathColor) throws IOException {
-        generateImage(outputPath, pixelPerTile, wallColor, pathColor, new Color(46, 204, 113), new Color(231, 76, 60));
+    public BufferedImage generateImage(int pixelPerTile, Color wallColor, Color pathColor) {
+        return generateImage(pixelPerTile, wallColor, pathColor, new Color(46, 204, 113), new Color(231, 76, 60));
     }
 
-    public void generateImage(
-            Path outputPath,
+    public BufferedImage generateImage(
             int pixelPerTile,
             Color wallColor,
             Color pathColor,
             Color startColor,
             Color endColor
-    ) throws IOException {
+    ) {
         if (pixelPerTile <= 0) {
             throw new IllegalArgumentException("pixelPerTile must be positive.");
         }
@@ -200,6 +199,35 @@ public class Maze {
             graphics.dispose();
         }
 
+        return image;
+    }
+
+    public BufferedImage generateImage(Path outputPath) throws IOException {
+        return generateImage(outputPath, 16, new Color(60, 60, 60), Color.WHITE, new Color(46, 204, 113), new Color(231, 76, 60));
+    }
+
+    public BufferedImage generateImage(Path outputPath, int pixelPerTile, Color wallColor, Color pathColor) throws IOException {
+        return generateImage(outputPath, pixelPerTile, wallColor, pathColor, new Color(46, 204, 113), new Color(231, 76, 60));
+    }
+
+    public BufferedImage generateImage(
+            Path outputPath,
+            int pixelPerTile,
+            Color wallColor,
+            Color pathColor,
+            Color startColor,
+            Color endColor
+    ) throws IOException {
+        BufferedImage image = generateImage(pixelPerTile, wallColor, pathColor, startColor, endColor);
+        saveImage(image, outputPath);
+        return image;
+    }
+
+    public void saveImage(Path outputPath) throws IOException {
+        saveImage(generateImage(), outputPath);
+    }
+
+    public void saveImage(BufferedImage image, Path outputPath) throws IOException {
         Path parent = outputPath.getParent();
         if (parent != null) {
             Files.createDirectories(parent);
