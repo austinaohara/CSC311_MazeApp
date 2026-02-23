@@ -15,9 +15,15 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToolBar;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
@@ -41,6 +47,12 @@ public class MazeApp extends Application {
     private final ImageView mazeImageView = new ImageView();
     private final StackPane centerPane = new StackPane();
     private final Circle playerNode = new Circle();
+    private final ComboBox<String> avatarDropdown = new ComboBox<>();
+    private final Button selectMazeButton = new Button("Select Maze");
+    private final Button randomMazeButton = new Button("Random Maze");
+    private final TextField rowsField = new TextField();
+    private final TextField colsField = new TextField();
+    private final Button autocompleteButton = new Button("Autocomplete");
     private final DoubleProperty playerRow = new SimpleDoubleProperty();
     private final DoubleProperty playerCol = new SimpleDoubleProperty();
     private final Label statusLabel = new Label("Use Arrow Keys or WASD. N=new maze, P=save image.");
@@ -52,8 +64,11 @@ public class MazeApp extends Application {
 
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(8));
+        root.setTop(buildNavigationBar());
         centerPane.getChildren().setAll(mazeImageView, playerNode);
         centerPane.setMinSize(0, 0);
+        centerPane.setFocusTraversable(true);
+        centerPane.setOnMouseClicked(event -> centerPane.requestFocus());
         root.setCenter(centerPane);
         root.setBottom(statusLabel);
 
@@ -72,22 +87,21 @@ public class MazeApp extends Application {
         playerCol.addListener((obs, oldVal, newVal) -> updatePlayerNode());
 
         Scene scene = new Scene(root);
-        scene.setOnKeyPressed(event -> {
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             KeyCode code = event.getCode();
             if (moveAnimating) {
                 return;
             }
 
             if (code == KeyCode.N) {
-                controller.generateNewMaze(DEFAULT_ROWS, DEFAULT_COLS);
-                statusLabel.setText("Generated new maze.");
-                refreshBoard();
-                syncPlayerToController();
+                generateMazeFromInputs();
+                event.consume();
                 return;
             }
 
             if (code == KeyCode.P) {
                 saveSnapshot();
+                event.consume();
                 return;
             }
 
@@ -107,6 +121,7 @@ public class MazeApp extends Application {
                 statusLabel.setText("Moved " + direction.name().toLowerCase() + ".");
                 animatePlayerTo(controller.getPlayer().getRow(), controller.getPlayer().getCol(), oldRow, oldCol);
             }
+            event.consume();
         });
 
         refreshBoard();
@@ -116,6 +131,56 @@ public class MazeApp extends Application {
         stage.setResizable(true);
         stage.sizeToScene();
         stage.show();
+    }
+
+    private ToolBar buildNavigationBar() {
+        avatarDropdown.getItems().addAll("Blue Player", "Robot", "Car");
+        avatarDropdown.setValue("Blue Player");
+        avatarDropdown.setPrefWidth(140);
+
+        rowsField.setPromptText("Rows");
+        rowsField.setText(String.valueOf(DEFAULT_ROWS));
+        rowsField.setPrefColumnCount(4);
+        colsField.setPromptText("Cols");
+        colsField.setText(String.valueOf(DEFAULT_COLS));
+        colsField.setPrefColumnCount(4);
+        randomMazeButton.setOnAction(e -> generateMazeFromInputs());
+
+        return new ToolBar(
+                new Label("Avatar:"),
+                avatarDropdown,
+                new Separator(),
+                selectMazeButton,
+                randomMazeButton,
+                new Separator(),
+                new Label("Rows:"),
+                rowsField,
+                new Label("Cols:"),
+                colsField,
+                new Separator(),
+                autocompleteButton
+        );
+    }
+
+    private void generateMazeFromInputs() {
+        int rows;
+        int cols;
+        try {
+            rows = Integer.parseInt(rowsField.getText().trim());
+            cols = Integer.parseInt(colsField.getText().trim());
+            if (rows <= 0 || cols <= 0) {
+                statusLabel.setText("Rows and columns must be positive integers.");
+                return;
+            }
+        } catch (NumberFormatException ex) {
+            statusLabel.setText("Invalid row/column values.");
+            return;
+        }
+
+        controller.generateNewMaze(rows, cols);
+        statusLabel.setText("Generated random maze: " + rows + " x " + cols + ".");
+        refreshBoard();
+        syncPlayerToController();
     }
 
     private void refreshBoard() {
