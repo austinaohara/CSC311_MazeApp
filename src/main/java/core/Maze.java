@@ -70,6 +70,53 @@ public class Maze {
         return endOpening == null ? null : endOpening.outerDirection;
     }
 
+    public int getPanelRows() {
+        return rows * 2 + 1;
+    }
+
+    public int getPanelCols() {
+        return cols * 2 + 1;
+    }
+
+    public boolean isInPanelBounds(int panelRow, int panelCol) {
+        return panelRow >= 0 && panelRow < getPanelRows() && panelCol >= 0 && panelCol < getPanelCols();
+    }
+
+    public boolean isOpenPanel(int panelRow, int panelCol) {
+        if (!isInPanelBounds(panelRow, panelCol)) {
+            return false;
+        }
+        return !buildWallGrid()[panelRow][panelCol];
+    }
+
+    public int getStartPanelRow() {
+        if (startOpening == null) {
+            throw new IllegalStateException("Start opening is not set.");
+        }
+        return startOpening.row * 2 + 1 + rowDelta(startOpening.outerDirection);
+    }
+
+    public int getStartPanelCol() {
+        if (startOpening == null) {
+            throw new IllegalStateException("Start opening is not set.");
+        }
+        return startOpening.col * 2 + 1 + colDelta(startOpening.outerDirection);
+    }
+
+    public int getEndPanelRow() {
+        if (endOpening == null) {
+            throw new IllegalStateException("End opening is not set.");
+        }
+        return endOpening.row * 2 + 1 + rowDelta(endOpening.outerDirection);
+    }
+
+    public int getEndPanelCol() {
+        if (endOpening == null) {
+            throw new IllegalStateException("End opening is not set.");
+        }
+        return endOpening.col * 2 + 1 + colDelta(endOpening.outerDirection);
+    }
+
     public boolean isInBounds(int row, int col) {
         return row >= 0 && row < rows && col >= 0 && col < cols;
     }

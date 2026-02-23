@@ -10,8 +10,8 @@ public final class MazeTestMain {
     }
 
     public static void main(String[] args) {
-        int rows = 15;
-        int cols = 15;
+        int rows = 5;
+        int cols = 5;
 
         if (args.length == 2) {
             try {
@@ -26,10 +26,8 @@ public final class MazeTestMain {
         manager.generateNewMaze(rows, cols);
 
         Maze maze = manager.getMaze();
-        MazeCell start = maze.getStartCell();
-        MazeCell end = maze.getEndCell();
-        System.out.println("Start: (" + start.getRow() + ", " + start.getCol() + ")");
-        System.out.println("End: (" + end.getRow() + ", " + end.getCol() + ")");
+        System.out.println("Start panel: (" + maze.getStartPanelRow() + ", " + maze.getStartPanelCol() + ")");
+        System.out.println("End panel: (" + maze.getEndPanelRow() + ", " + maze.getEndPanelCol() + ")");
 
         Path outputPath = Paths.get("src", "main", "resources", "images", "test.png");
         try {

@@ -43,22 +43,25 @@ public class MazeManager {
 
     public void placePlayerAtStart() {
         ensureMazeSet();
-        MazeCell start = maze.getStartCell();
-        if (start == null) {
-            throw new IllegalStateException("Maze start cell is not set. Generate or load a valid maze first.");
-        }
+        int startPanelRow = maze.getStartPanelRow();
+        int startPanelCol = maze.getStartPanelCol();
 
         if (player == null) {
-            player = new Player(start.getRow(), start.getCol());
+            player = new Player(startPanelRow, startPanelCol);
         } else {
-            player.setPosition(start.getRow(), start.getCol());
+            player.setPosition(startPanelRow, startPanelCol);
         }
         playerExitedMaze = false;
     }
 
     public boolean canMovePlayer(MazeCell.Direction direction) {
         ensureReadyForMovement();
-        return maze.canMove(player.getRow(), player.getCol(), direction);
+        int nextRow = player.getRow() + rowDelta(direction);
+        int nextCol = player.getCol() + colDelta(direction);
+        if (!maze.isInPanelBounds(nextRow, nextCol)) {
+            return false;
+        }
+        return maze.isOpenPanel(nextRow, nextCol);
     }
 
     public boolean movePlayer(MazeCell.Direction direction) {
@@ -69,21 +72,14 @@ public class MazeManager {
 
         int nextRow = player.getRow() + rowDelta(direction);
         int nextCol = player.getCol() + colDelta(direction);
-        if (!maze.isInBounds(nextRow, nextCol)) {
-            playerExitedMaze = true;
-            return true;
-        }
-
         player.setPosition(nextRow, nextCol);
         return true;
     }
 
     public boolean isPlayerAtEnd() {
         ensureReadyForMovement();
-        MazeCell end = maze.getEndCell();
-        return !playerExitedMaze && end != null
-                && player.getRow() == end.getRow()
-                && player.getCol() == end.getCol();
+        return player.getRow() == maze.getEndPanelRow()
+                && player.getCol() == maze.getEndPanelCol();
     }
 
     public boolean hasPlayerExitedMaze() {
@@ -156,8 +152,8 @@ public class MazeManager {
         Graphics2D graphics = image.createGraphics();
         try {
             graphics.setColor(playerColor);
-            int tileRow = player.getRow() * 2 + 1;
-            int tileCol = player.getCol() * 2 + 1;
+            int tileRow = player.getRow();
+            int tileCol = player.getCol();
             int x = tileCol * pixelPerTile;
             int y = tileRow * pixelPerTile;
             int margin = Math.max(1, pixelPerTile / 4);
