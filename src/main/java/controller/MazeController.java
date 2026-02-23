@@ -1,4 +1,4 @@
-package core;
+package controller;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -7,18 +7,21 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Random;
+import model.Maze;
+import model.MazeCell;
+import model.Player;
 
-public class MazeManager {
+public class MazeController {
     private final Random random;
     private Maze maze;
     private Player player;
     private boolean playerExitedMaze;
 
-    public MazeManager() {
+    public MazeController() {
         this(new Random());
     }
 
-    public MazeManager(Random random) {
+    public MazeController(Random random) {
         this.random = Objects.requireNonNull(random, "random cannot be null");
     }
 

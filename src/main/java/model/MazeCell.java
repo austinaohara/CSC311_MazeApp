@@ -1,4 +1,4 @@
-package core;
+package model;
 
 public class MazeCell {
     private final int row;

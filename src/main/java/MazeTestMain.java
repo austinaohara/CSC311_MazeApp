@@ -1,4 +1,7 @@
-package core;
+import controller.MazeController;
+import model.Maze;
+import model.MazeCell;
+import model.Player;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -22,16 +25,16 @@ public final class MazeTestMain {
             }
         }
 
-        MazeManager manager = new MazeManager();
-        manager.generateNewMaze(rows, cols);
+        MazeController controller = new MazeController();
+        controller.generateNewMaze(rows, cols);
 
-        Maze maze = manager.getMaze();
+        Maze maze = controller.getMaze();
         System.out.println("Start panel: (" + maze.getStartPanelRow() + ", " + maze.getStartPanelCol() + ")");
         System.out.println("End panel: (" + maze.getEndPanelRow() + ", " + maze.getEndPanelCol() + ")");
 
         Path outputPath = Paths.get("src", "main", "resources", "images", "test.png");
         try {
-            manager.saveImageWithPlayer(outputPath);
+            controller.saveImageWithPlayer(outputPath);
             System.out.println("Saved image to: " + outputPath.toAbsolutePath());
         } catch (IOException e) {
             System.out.println("Failed to save initial image: " + e.getMessage());
@@ -66,20 +69,20 @@ public final class MazeTestMain {
                     continue;
                 }
 
-                boolean moved = manager.movePlayer(direction);
+                boolean moved = controller.movePlayer(direction);
                 if (!moved) {
                     System.out.println("Blocked.");
-                } else if (manager.hasPlayerExitedMaze()) {
+                } else if (controller.hasPlayerExitedMaze()) {
                     System.out.println("Player exited the maze.");
-                } else if (manager.isPlayerAtEnd()) {
+                } else if (controller.isPlayerAtEnd()) {
                     System.out.println("Player reached the end cell.");
                 } else {
-                    Player player = manager.getPlayer();
+                    Player player = controller.getPlayer();
                     System.out.println("Player: (" + player.getRow() + ", " + player.getCol() + ")");
                 }
 
                 try {
-                    manager.saveImageWithPlayer(outputPath);
+                    controller.saveImageWithPlayer(outputPath);
                     System.out.println("Saved: " + outputPath.toAbsolutePath());
                 } catch (IOException e) {
                     System.out.println("Failed to save image: " + e.getMessage());
