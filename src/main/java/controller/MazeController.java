@@ -182,15 +182,15 @@ public class MazeController {
 
     private int rowDelta(MazeCell.Direction direction) {
         return switch (direction) {
-            case TOP -> -1;
+            case UP -> -1;
             case RIGHT, LEFT -> 0;
-            case BOTTOM -> 1;
+            case DOWN -> 1;
         };
     }
 
     private int colDelta(MazeCell.Direction direction) {
         return switch (direction) {
-            case TOP, BOTTOM -> 0;
+            case UP, DOWN -> 0;
             case RIGHT -> 1;
             case LEFT -> -1;
         };

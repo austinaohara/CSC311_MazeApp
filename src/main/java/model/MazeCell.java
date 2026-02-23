@@ -15,9 +15,9 @@ public class MazeCell {
     private boolean end;
 
     public enum Direction {
-        TOP,
+        UP,
         RIGHT,
-        BOTTOM,
+        DOWN,
         LEFT
     }
 
@@ -81,18 +81,18 @@ public class MazeCell {
 
     public boolean hasWall(Direction direction) {
         return switch (direction) {
-            case TOP -> topWall;
+            case UP -> topWall;
             case RIGHT -> rightWall;
-            case BOTTOM -> bottomWall;
+            case DOWN -> bottomWall;
             case LEFT -> leftWall;
         };
     }
 
     public void setWall(Direction direction, boolean present) {
         switch (direction) {
-            case TOP -> topWall = present;
+            case UP -> topWall = present;
             case RIGHT -> rightWall = present;
-            case BOTTOM -> bottomWall = present;
+            case DOWN -> bottomWall = present;
             case LEFT -> leftWall = present;
         }
     }
@@ -107,9 +107,9 @@ public class MazeCell {
 
     public static Direction opposite(Direction direction) {
         return switch (direction) {
-            case TOP -> Direction.BOTTOM;
+            case UP -> Direction.DOWN;
             case RIGHT -> Direction.LEFT;
-            case BOTTOM -> Direction.TOP;
+            case DOWN -> Direction.UP;
             case LEFT -> Direction.RIGHT;
         };
     }

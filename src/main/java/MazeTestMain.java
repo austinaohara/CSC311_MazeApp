@@ -57,8 +57,8 @@ public final class MazeTestMain {
                 }
 
                 MazeCell.Direction direction = switch (input) {
-                    case "u" -> MazeCell.Direction.TOP;
-                    case "d" -> MazeCell.Direction.BOTTOM;
+                    case "u" -> MazeCell.Direction.UP;
+                    case "d" -> MazeCell.Direction.DOWN;
                     case "l" -> MazeCell.Direction.LEFT;
                     case "r" -> MazeCell.Direction.RIGHT;
                     default -> null;

@@ -301,9 +301,9 @@ public class Maze {
                 MazeCell cell = grid[row][col];
                 cell.setVisited(false);
                 cell.clearRoleTags();
-                cell.addWall(MazeCell.Direction.TOP);
+                cell.addWall(MazeCell.Direction.UP);
                 cell.addWall(MazeCell.Direction.RIGHT);
-                cell.addWall(MazeCell.Direction.BOTTOM);
+                cell.addWall(MazeCell.Direction.DOWN);
                 cell.addWall(MazeCell.Direction.LEFT);
             }
         }
@@ -337,15 +337,15 @@ public class Maze {
 
     private int rowDelta(MazeCell.Direction direction) {
         return switch (direction) {
-            case TOP -> -1;
+            case UP -> -1;
             case RIGHT, LEFT -> 0;
-            case BOTTOM -> 1;
+            case DOWN -> 1;
         };
     }
 
     private int colDelta(MazeCell.Direction direction) {
         return switch (direction) {
-            case TOP, BOTTOM -> 0;
+            case UP, DOWN -> 0;
             case RIGHT -> 1;
             case LEFT -> -1;
         };
@@ -394,8 +394,8 @@ public class Maze {
         List<PerimeterOpening> openings = new ArrayList<>();
 
         for (int col = 0; col < cols; col++) {
-            openings.add(new PerimeterOpening(0, col, MazeCell.Direction.TOP));
-            openings.add(new PerimeterOpening(rows - 1, col, MazeCell.Direction.BOTTOM));
+            openings.add(new PerimeterOpening(0, col, MazeCell.Direction.UP));
+            openings.add(new PerimeterOpening(rows - 1, col, MazeCell.Direction.DOWN));
         }
 
         for (int row = 0; row < rows; row++) {
