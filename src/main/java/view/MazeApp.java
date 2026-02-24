@@ -29,6 +29,10 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.scene.Group;
+import javafx.scene.image.Image;
+import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
 import model.MazeCell;
 
 public class MazeApp extends Application {
@@ -46,7 +50,13 @@ public class MazeApp extends Application {
     private final MazeController controller = new MazeController();
     private final ImageView mazeImageView = new ImageView();
     private final StackPane centerPane = new StackPane();
-    private final Circle playerNode = new Circle();
+
+    private final StackPane playerNode = new StackPane();
+
+    private Circle bluePlayerGraphic;
+    private ImageView robotGraphic;
+    private Group carGraphic;
+
     private final ComboBox<String> avatarDropdown = new ComboBox<>();
     private final Button selectMazeButton = new Button("Select Maze");
     private final Button randomMazeButton = new Button("Random Maze");
@@ -65,6 +75,9 @@ public class MazeApp extends Application {
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(8));
         root.setTop(buildNavigationBar());
+
+        initializeAvatars();
+
         centerPane.getChildren().setAll(mazeImageView, playerNode);
         centerPane.setMinSize(0, 0);
         centerPane.setFocusTraversable(true);
@@ -76,11 +89,10 @@ public class MazeApp extends Application {
         mazeImageView.setSmooth(true);
         mazeImageView.fitWidthProperty().bind(centerPane.widthProperty());
         mazeImageView.fitHeightProperty().bind(centerPane.heightProperty());
-        playerNode.setFill(javafx.scene.paint.Color.rgb(
-                PLAYER_COLOR.getRed(), PLAYER_COLOR.getGreen(), PLAYER_COLOR.getBlue()
-        ));
+
         playerNode.setMouseTransparent(true);
         playerNode.setManaged(false);
+
         centerPane.widthProperty().addListener((obs, oldVal, newVal) -> updatePlayerNode());
         centerPane.heightProperty().addListener((obs, oldVal, newVal) -> updatePlayerNode());
         playerRow.addListener((obs, oldVal, newVal) -> updatePlayerNode());
@@ -118,7 +130,9 @@ public class MazeApp extends Application {
                 statusLabel.setText("Reached the end.");
                 animatePlayerTo(controller.getPlayer().getRow(), controller.getPlayer().getCol(), oldRow, oldCol);
             } else {
-                statusLabel.setText("Moved " + direction.name().toLowerCase() + ".");
+                if (avatarDropdown.getValue().equals("Car")) {
+                    updateCarHeading(direction);
+                }
                 animatePlayerTo(controller.getPlayer().getRow(), controller.getPlayer().getCol(), oldRow, oldCol);
             }
             event.consume();
@@ -133,10 +147,62 @@ public class MazeApp extends Application {
         stage.show();
     }
 
+    private void initializeAvatars() {
+        // Player
+        bluePlayerGraphic = new Circle(8, javafx.scene.paint.Color.rgb(
+                PLAYER_COLOR.getRed(), PLAYER_COLOR.getGreen(), PLAYER_COLOR.getBlue()
+        ));
+
+        // Robot
+        try {
+            Image robotImg = new Image(getClass().getResourceAsStream("/images/robot.png"));
+            robotGraphic = new ImageView(robotImg);
+            robotGraphic.setFitWidth(16);
+            robotGraphic.setPreserveRatio(true);
+        } catch (Exception e) {
+            System.out.println("Could not load robot.png. Make sure it's in src/main/resources/images/");
+            robotGraphic = new ImageView();
+        }
+
+        // Car
+        carGraphic = new Group();
+        Rectangle body = new Rectangle(20, 10, javafx.scene.paint.Color.CRIMSON);
+        body.setY(8);
+        Polygon roof = new Polygon();
+        roof.getPoints().addAll(4.0, 8.0, 8.0, 0.0, 16.0, 0.0, 20.0, 8.0);
+        roof.setFill(javafx.scene.paint.Color.DARKRED);
+        Circle frontWheel = new Circle(16, 18, 4, javafx.scene.paint.Color.BLACK);
+        Circle backWheel = new Circle(4, 18, 4, javafx.scene.paint.Color.BLACK);
+        carGraphic.getChildren().addAll(roof, body, frontWheel, backWheel);
+
+        playerNode.getChildren().add(bluePlayerGraphic);
+    }
+
+    private void updateCarHeading(MazeCell.Direction direction) {
+        switch (direction) {
+            case RIGHT -> carGraphic.setRotate(0);
+            case DOWN -> carGraphic.setRotate(90);
+            case LEFT -> carGraphic.setRotate(180);
+            case UP -> carGraphic.setRotate(270);
+        }
+    }
+
     private ToolBar buildNavigationBar() {
         avatarDropdown.getItems().addAll("Blue Player", "Robot", "Car");
         avatarDropdown.setValue("Blue Player");
         avatarDropdown.setPrefWidth(140);
+
+        avatarDropdown.setOnAction(e -> {
+            playerNode.getChildren().clear();
+            String selection = avatarDropdown.getValue();
+            if ("Robot".equals(selection)) {
+                playerNode.getChildren().add(robotGraphic);
+            } else if ("Car".equals(selection)) {
+                playerNode.getChildren().add(carGraphic);
+            } else {
+                playerNode.getChildren().add(bluePlayerGraphic);
+            }
+        });
 
         rowsField.setPromptText("Rows");
         rowsField.setText(String.valueOf(DEFAULT_ROWS));
@@ -229,11 +295,13 @@ public class MazeApp extends Application {
         double tileHeight = centerPane.getHeight() / panelRows;
         double radius = Math.max(2.0, Math.min(tileWidth, tileHeight) * 0.35);
 
-        playerNode.setCenterX(radius);
-        playerNode.setCenterY(radius);
-        playerNode.setRadius(radius);
-        playerNode.setLayoutX((playerCol.get() + 0.5) * tileWidth - radius);
-        playerNode.setLayoutY((playerRow.get() + 0.5) * tileHeight - radius);
+        playerNode.setPrefSize(tileWidth, tileHeight);
+        playerNode.setLayoutX(playerCol.get() * tileWidth);
+        playerNode.setLayoutY(playerRow.get() * tileHeight);
+
+        if (bluePlayerGraphic != null) {
+            bluePlayerGraphic.setRadius(radius);
+        }
     }
 
     private void saveSnapshot() {
