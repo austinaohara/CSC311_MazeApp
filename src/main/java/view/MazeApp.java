@@ -50,7 +50,6 @@ public class MazeApp extends Application {
     private final MazeController controller = new MazeController();
     private final ImageView mazeImageView = new ImageView();
     private final StackPane centerPane = new StackPane();
-
     private final StackPane playerNode = new StackPane();
 
     private Circle bluePlayerGraphic;
@@ -89,7 +88,6 @@ public class MazeApp extends Application {
         mazeImageView.setSmooth(true);
         mazeImageView.fitWidthProperty().bind(centerPane.widthProperty());
         mazeImageView.fitHeightProperty().bind(centerPane.heightProperty());
-
         playerNode.setMouseTransparent(true);
         playerNode.setManaged(false);
 
@@ -174,7 +172,6 @@ public class MazeApp extends Application {
         Circle frontWheel = new Circle(16, 18, 4, javafx.scene.paint.Color.BLACK);
         Circle backWheel = new Circle(4, 18, 4, javafx.scene.paint.Color.BLACK);
         carGraphic.getChildren().addAll(roof, body, frontWheel, backWheel);
-
         playerNode.getChildren().add(bluePlayerGraphic);
     }
 
